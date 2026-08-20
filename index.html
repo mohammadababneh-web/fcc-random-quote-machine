@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Random Quote Machine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      transition: background 0.8s ease;
+      background: #1a1a2e;
+    }
+    #quote-box {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 24px;
+      padding: 56px 52px 44px;
+      max-width: 700px;
+      width: 100%;
+      box-shadow: 0 32px 100px rgba(0,0,0,0.5);
+      transition: all 0.6s ease;
+    }
+    .quote-mark {
+      font-size: 5rem;
+      line-height: 1;
+      margin-bottom: -20px;
+      transition: color 0.8s;
+      color: #a78bfa;
+    }
+    #text {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      line-height: 1.7;
+      color: #fff;
+      margin-bottom: 28px;
+      min-height: 80px;
+      transition: opacity 0.4s;
+    }
+    #author {
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: #a78bfa;
+      margin-bottom: 40px;
+      text-align: right;
+      transition: color 0.8s, opacity 0.4s;
+    }
+    #author::before { content: "â€” "; }
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .social-btns { display: flex; gap: 10px; }
+    #tweet-quote, .tumblr-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #tweet-quote {
+      background: #1da1f2;
+      color: #fff;
+    }
+    .tumblr-btn { background: #35465c; color: #fff; }
+    #tweet-quote:hover, .tumblr-btn:hover { opacity: 0.85; transform: translateY(-2px); }
+    #new-quote {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 12px;
+      background: #a78bfa;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.8s, opacity 0.2s, transform 0.2s;
+    }
+    #new-quote:hover { opacity: 0.9; transform: translateY(-2px); }
+    .fade-out { opacity: 0; }
+  </style>
+</head>
+<body>
+  <div id="quote-box">
+    <div class="quote-mark">"</div>
+    <p id="text"></p>
+    <p id="author"></p>
+    <div class="actions">
+      <div class="social-btns">
+        <a id="tweet-quote" href="#" target="_blank">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.742l7.737-8.835L1.254 2.25H8.08l4.261 5.638 5.903-5.638zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          Tweet
+        </a>
+      </div>
+      <button id="new-quote">New Quote</button>
+    </div>
+  </div>
+
+  <script>
+    const quotes = [
+      { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+      { text: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
+      { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+      { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+      { text: "It is during our darkest moments that we must focus to see the light.", author: "Aristotle" },
+      { text: "The only impossible journey is the one you never begin.", author: "Tony Robbins" },
+      { text: "In three words I can sum up everything I've learned about life: it goes on.", author: "Robert Frost" },
+      { text: "To be yourself in a world that is constantly trying to make you something else is the greatest accomplishment.", author: "Ralph Waldo Emerson" },
+      { text: "The mind is everything. What you think you become.", author: "Buddha" },
+      { text: "Spread love everywhere you go. Let no one ever come to you without leaving happier.", author: "Mother Teresa" },
+      { text: "When you reach the end of your rope, tie a knot in it and hang on.", author: "Franklin D. Roosevelt" },
+      { text: "Always remember that you are absolutely unique. Just like everyone else.", author: "Margaret Mead" },
+      { text: "Do not go where the path may lead, go instead where there is no path and leave a trail.", author: "Ralph Waldo Emerson" },
+      { text: "You will face many defeats in life, but never let yourself be defeated.", author: "Maya Angelou" },
+      { text: "The greatest glory in living lies not in never falling, but in rising every time we fall.", author: "Nelson Mandela" },
+    ];
+
+    const colors = [
+      "#1a1a2e", "#0f3460", "#16213e", "#1b1b2f",
+      "#0a192f", "#1d1d2e", "#10002b", "#240046",
+    ];
+    const accentColors = [
+      "#a78bfa", "#60a5fa", "#34d399", "#f472b6",
+      "#fb923c", "#a3e635", "#22d3ee", "#e879f9",
+    ];
+
+    let currentIdx = -1;
+
+    function getNewQuote() {
+      let idx;
+      do { idx = Math.floor(Math.random() * quotes.length); } while (idx === currentIdx);
+      currentIdx = idx;
+
+      const colorIdx = Math.floor(Math.random() * colors.length);
+      const accentIdx = Math.floor(Math.random() * accentColors.length);
+      const accent = accentColors[accentIdx];
+
+      const textEl = document.getElementById("text");
+      const authorEl = document.getElementById("author");
+
+      textEl.classList.add("fade-out");
+      authorEl.classList.add("fade-out");
+
+      setTimeout(() => {
+        const q = quotes[idx];
+        textEl.textContent = q.text;
+        authorEl.textContent = q.author;
+
+        document.body.style.background = colors[colorIdx];
+        document.querySelector(".quote-mark").style.color = accent;
+        authorEl.style.color = accent;
+        document.getElementById("new-quote").style.background = accent;
+
+        const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent('"' + q.text + '" â€” ' + q.author)}`;
+        document.getElementById("tweet-quote").href = tweetUrl;
+
+        textEl.classList.remove("fade-out");
+        authorEl.classList.remove("fade-out");
+      }, 300);
+    }
+
+    document.getElementById("new-quote").addEventListener("click", getNewQuote);
+    getNewQuote();
+  </script>
+
+  <script src="https://cdn.freecodecamp.org/testable-projects-fcc/v1/bundle.js"></script>
+</body>
+</html>
